@@ -1,5 +1,5 @@
 // Ashen Banner — all game data: terrain, unit classes, skills and the
-// three campaign maps. Everything here is original: names, stats, maps.
+// four campaign maps. Everything here is original: names, stats, maps.
 
 export const COLS = 14;
 export const ROWS = 10;
@@ -65,6 +65,14 @@ export const CLASSES = {
   boss: {
     title: 'The Ashen Prior', hp: 42, atk: 11, def: 5, spd: 7, move: 4, range: [1, 2], might: 6,
     weapon: 'Prior’s Censer', skill: 'nova', blurb: 'He burned the chapel himself.',
+  },
+  pyre: {
+    title: 'Pyre Acolyte', hp: 22, atk: 10, def: 2, spd: 8, move: 4, range: [1, 2], might: 5,
+    weapon: 'Ember Thurible', skill: 'nova', blurb: 'The Prior’s fire, carried on.',
+  },
+  warden: {
+    title: 'Gate Warden', hp: 46, atk: 11, def: 6, spd: 5, move: 4, range: [1, 1], might: 6,
+    weapon: 'Gatehouse Halberd', skill: 'shieldwall', blurb: 'Nothing passes the Banner Gate.',
   },
 };
 
@@ -189,6 +197,46 @@ export const MAPS = [
     ],
     bossOnly: true,
     par: 7,
+    reinforcements: [
+      { round: 4, units: [
+        { cls: 'raider', name: 'Raider', x: 13, y: 2 },
+        { cls: 'pyre', name: 'Pyre Acolyte', x: 13, y: 7 },
+      ] },
+    ],
+  },
+  {
+    id: 'gate',
+    name: 'IV · The Banner Gate',
+    objective: 'Rout the gate garrison',
+    brief: 'The last road home runs through the Banner Gate, and the Warden has barred it. Forts heal, walls funnel, and his pyre acolytes burn anything that clusters. More raiders ride in on round 3 — finish fast or hold the forts.',
+    terrain: [
+      '..f...##....f.',
+      '....f.##..r...',
+      '.h....##....h.',
+      '......##..F...',
+      '..r...==......',
+      '......==..f...',
+      '.f....##......',
+      '....h.##..r...',
+      '..F...##....f.',
+      '....f.##......',
+    ],
+    party: [[1, 4], [0, 3], [1, 6], [0, 5], [2, 5]],
+    enemies: [
+      { cls: 'raider', name: 'Raider', x: 9, y: 3 },
+      { cls: 'pyre', name: 'Pyre Acolyte', x: 11, y: 2 },
+      { cls: 'crossbow', name: 'Crossbow', x: 12, y: 4 },
+      { cls: 'brute', name: 'Brute', x: 9, y: 6 },
+      { cls: 'hexer', name: 'Hexer', x: 11, y: 7 },
+      { cls: 'warden', name: 'Gate Warden', x: 10, y: 4 },
+    ],
+    par: 8,
+    reinforcements: [
+      { round: 3, units: [
+        { cls: 'raider', name: 'Raider', x: 13, y: 1 },
+        { cls: 'rider', name: 'Outrider', x: 13, y: 8 },
+      ] },
+    ],
   },
 ];
 

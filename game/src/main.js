@@ -522,7 +522,22 @@ function handleAction(action) {
   if (!battle || app.phase !== 'player') return;
   const unit = activeUnit(battle);
   if (!unit || unit.side !== 'player') return;
-  if (action === 'endTurn') { sfx.turn(); endPlayerActivation(); }
+  if (action === 'draught') {
+    // Ember Draught: every hero carries one; drinking it is their action.
+    if (!unit.draught || unit.acted || unit.hp >= unit.maxHp) { sfx.denied(); return; }
+    unit.draught--;
+    const healed = Math.min(12, unit.maxHp - unit.hp);
+    unit.hp += healed;
+    battle.stats.healed += healed;
+    unit.acted = true;
+    app.pendingTargetId = null;
+    addLog(battle, `🧪 ${unit.name} drinks an Ember Draught (+${healed} HP).`);
+    floater(unit.x, unit.y, `+${healed}`, '#7ad68a');
+    sfx.heal();
+    refreshRanges();
+    app.hint = playerHint(unit);
+    maybeAutoEnd(unit);
+  } else if (action === 'endTurn') { sfx.turn(); endPlayerActivation(); }
   else if (action === 'undo' && app.canUndo && !unit.acted) {
     unit.x = app.undoPos[0];
     unit.y = app.undoPos[1];
@@ -665,7 +680,7 @@ addEventListener('keydown', (event) => {
     return;
   }
   if (app.screen === 'campaign') {
-    if (k === '1' || k === '2' || k === '3') startBattle(Number(k) - 1);
+    if (k === '1' || k === '2' || k === '3' || k === '4') startBattle(Number(k) - 1);
     return;
   }
   if (app.overlay) {
@@ -692,6 +707,7 @@ addEventListener('keydown', (event) => {
   else if (k === 'u') handleAction('undo');
   else if (k === '1') handleAction('attackMode');
   else if (k === '2') handleAction('skillMode');
+  else if (k === '3' || k === 'i') handleAction('draught');
   else if (k === 'p') app.overlay = 'pause';
 });
 

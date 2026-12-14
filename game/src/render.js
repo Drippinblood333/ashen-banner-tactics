@@ -802,6 +802,10 @@ function drawUnitCard(ctx, app, unit, y, heading) {
     text(ctx, `✦ ${skill.name}${ready ? '' : ` (ready in ${unit.cooldown})`}`,
       SIDE_X + 14, y + 178, { size: 14, bold: true, color: ready ? '#d9a7ff' : DIM });
   }
+  if (unit.side === 'player') {
+    text(ctx, unit.draught ? '🧪 Ember Draught ready' : '🧪 Draught spent',
+      SIDE_X + SIDE_W - 14, y + 178, { size: 13, bold: true, align: 'right', color: unit.draught ? '#7ad68a' : DIM });
+  }
   return y + 204;
 }
 
@@ -864,7 +868,11 @@ function drawSidebar(ctx, app) {
     y += 52;
     button(ctx, app, SIDE_X, y, bw, 40, '↩ Undo move (U)', 'undo',
       { disabled: !app.canUndo, size: 14 });
-    button(ctx, app, SIDE_X + bw + 16, y, bw, 40, '⏭ End turn (E)', 'endTurn',
+    button(ctx, app, SIDE_X + bw + 16, y, bw, 40,
+      active.draught ? '🧪 Draught +12 (3)' : '🧪 Draught spent',
+      'draught', { disabled: !active.draught || active.acted || active.hp >= active.maxHp, size: 14 });
+    y += 48;
+    button(ctx, app, SIDE_X, y, SIDE_W, 40, '⏭ End turn (E)', 'endTurn',
       { primary: true, size: 15 });
     y += 48;
     if (app.mode === 'skill' && skill) {
@@ -889,8 +897,10 @@ function drawSidebar(ctx, app) {
     if (t.eva) bits.push(`${t.eva > 0 ? '−' : '+'}${Math.abs(t.eva)}% to be hit`);
     if (t.high) bits.push('high ground +10% hit');
     if (t.shrine || t.fort) bits.push('heals 6 HP');
-    text(ctx, `⌖ ${t.name} — ${bits.join(' · ')}`, SIDE_X + 2, Math.min(y + 10, H - 108),
-      { size: 13, color: '#cfe3c0' });
+    if (y < H - 122) {
+      text(ctx, `⌖ ${t.name} — ${bits.join(' · ')}`, SIDE_X + 2, y + 10,
+        { size: 13, color: '#cfe3c0' });
+    }
   }
 
   // Banner roster strip when the sidebar has room (no forecast shown).
@@ -937,6 +947,16 @@ function drawBackdrop(ctx, app) {
     ctx.arc(x, y, 1 + seed * 2.2, 0, Math.PI * 2);
     ctx.fill();
   }
+  // Ash falling the other way, grey on the ember light.
+  for (let i = 0; i < 46; i++) {
+    const seed = tileHash(i, 11, 9);
+    const x = (seed * W + Math.sin(app.time / 900 + i) * 26 + W) % W;
+    const y = (app.time / 34 * (0.4 + seed * 0.7) + seed * H) % (H + 30);
+    ctx.fillStyle = `rgba(210,200,205,${0.14 + seed * 0.3})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 1.6 + seed * 2.4, 1 + seed * 1.4, seed * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // Distant burned hills
   ctx.fillStyle = 'rgba(20,14,22,0.8)';
   ctx.beginPath();
@@ -978,15 +998,15 @@ function drawCampaign(ctx, app) {
   drawBackdrop(ctx, app);
   text(ctx, '⚑', W / 2, 40, { size: 40, color: GOLD, align: 'center' });
   text(ctx, 'ASHEN BANNER', W / 2, 86, { size: 58, bold: true, color: INK, align: 'center' });
-  text(ctx, 'A turn-based tactics campaign in three battles', W / 2, 122,
+  text(ctx, 'A turn-based tactics campaign in four battles', W / 2, 122,
     { size: 19, color: GOLD, align: 'center' });
   text(ctx, 'Five banner-sworn heroes. Speed decides the turn order. Terrain, forecasts and skills decide the rest.',
     W / 2, 146, { size: 15, color: DIM, align: 'center' });
 
-  const cardW = 392;
+  const cardW = 296;
   const cardH = 428;
   MAPS.forEach((map, i) => {
-    const x = 28 + i * (cardW + 24);
+    const x = 28 + i * (cardW + 16);
     const y = 166;
     const hovered = app.mouse.x >= x && app.mouse.x <= x + cardW && app.mouse.y >= y && app.mouse.y <= y + cardH;
     panel(ctx, x, y, cardW, cardH, hovered ? 'rgba(46,34,40,0.96)' : 'rgba(26,20,30,0.94)');
@@ -994,12 +1014,12 @@ function drawCampaign(ctx, app) {
     const stars = app.stars[map.id] || 0;
     text(ctx, '★'.repeat(stars) + '☆'.repeat(3 - stars), x + cardW / 2, y + 54,
       { size: 17, color: GOLD, align: 'center' });
-    const mh = drawMiniMap(ctx, map, x + 48, y + 64, cardW - 96);
+    const mh = drawMiniMap(ctx, map, x + 28, y + 64, cardW - 56);
     text(ctx, `🎯 ${map.objective}`, x + cardW / 2, y + 79 + mh, { size: 15, bold: true, color: '#ffd9a0', align: 'center' });
     text(ctx, `5 heroes  vs  ${map.enemies.length} foes  ·  par ${map.par} rounds`,
       x + cardW / 2, y + 99 + mh, { size: 13, color: DIM, align: 'center', font: 'Verdana, sans-serif' });
     wrapText(ctx, map.brief, x + 22, y + 118 + mh, cardW - 44, 17, { size: 13, color: INK });
-    button(ctx, app, x + 66, y + cardH - 56, cardW - 132, 42,
+    button(ctx, app, x + 48, y + cardH - 56, cardW - 96, 42,
       stars ? '↻ Replay battle' : '⚔ Begin battle', `map:${i}`, { primary: true, size: 16 });
   });
 
@@ -1028,13 +1048,14 @@ function drawHelp(ctx, app) {
     ['Attacking', 'Click a red-ringed foe to see the forecast — damage, hit %, crit and the counterattack — then click again to strike. Archers hit at range 2–3, never adjacent.'],
     ['Skills ✦', 'Shieldwall guards allies · Sky Volley rains arrows · Ember Nova burns a cross · Mend heals 14 · Gallop moves +3 and charges. Cooldowns are on the unit card.'],
     ['Terrain', 'Cinderwood +2 DEF & cover · Hills +2 DEF, +10% hit from above · Ruins +3 DEF · Marsh is slow and exposed · Shrines & forts heal 6 · Water and walls block.'],
-    ['Winning', 'Rout the enemy, seize the shrine (battle II), or slay the Ashen Prior (battle III). Stars: win, lose nobody, beat par.'],
-    ['Controls', 'Mouse: click tiles & foes, hover for previews.  Keys: WASD/arrows move cursor · Enter confirm · 1 attack · 2 skill · E end turn · U undo move · Esc pause/cancel · M mute · H help.'],
+    ['Ember Draught 🧪', 'Every hero carries one draught: drink it as your action to restore 12 HP. Once per battle, per hero — save it for the Warden.'],
+    ['Winning', 'Rout the enemy, seize the shrine (battle II), slay the Ashen Prior (battle III), break the Banner Gate (battle IV). Reinforcements ride in on later rounds — the brief warns you. Stars: win, lose nobody, beat par.'],
+    ['Controls', 'Mouse: click tiles & foes, hover for previews.  Keys: WASD/arrows move cursor · Enter confirm · 1 attack · 2 skill · 3 draught · E end turn · U undo move · Esc pause/cancel · M mute · H help.'],
   ];
   let cy = y + 76;
   for (const [head, body] of lines) {
     text(ctx, head, x + 36, cy, { size: 17, bold: true, color: GOLD });
-    cy = wrapText(ctx, body, x + 36, cy + 24, w - 72, 20, { size: 15 }) + 14;
+    cy = wrapText(ctx, body, x + 36, cy + 22, w - 72, 19, { size: 14.5 }) + 9;
   }
   button(ctx, app, W / 2 - 110, y + h - 62, 220, 44, 'Back to battle', 'closeOverlay', { primary: true, size: 16 });
 }

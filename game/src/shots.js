@@ -42,7 +42,7 @@ function setQueue(battle, names) {
 export function stageShot(app, name, api) {
   if (name === 'campaign') {
     app.screen = 'campaign';
-    app.stars = { ford: 3, terraces: 2 };
+    app.stars = { ford: 3, terraces: 2, chapel: 1 };
     app.mouse = { x: 640, y: 300 };
     return;
   }

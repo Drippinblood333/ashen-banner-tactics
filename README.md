@@ -4,19 +4,21 @@
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/Drippinblood333/ashen-banner-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/Drippinblood333/ashen-banner-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
-**Ashen Banner** — an original turn-based tactics campaign in three
+**Ashen Banner** — an original turn-based tactics campaign in four
 battles. Five banner-sworn heroes (knight, archer, ember mage, cleric,
-ash rider) fight raiders across a river ford, cinder terraces and a
-sunken chapel. Speed decides the turn order — the queue runs across the
+ash rider) fight raiders across a river ford, cinder terraces, a
+sunken chapel and the barred Banner Gate. Speed decides the turn order — the queue runs across the
 top of the screen — and terrain, damage forecasts and skills decide the
 rest. Static files, no libraries, no network: every unit and tile is
 drawn in code on canvas, every sound is synthesised with WebAudio.
 
 ## The game
 
-- **Three battles, three objectives** — rout the raiders at the Ember
+- **Four battles, four objectives** — rout the raiders at the Ember
   Ford, seize the Ember Shrine (or rout them) on the Cinder Terraces,
-  and slay the Ashen Prior in the Sunken Chapel. Star ratings for
+  slay the Ashen Prior in the Sunken Chapel, and break the Gate Warden
+  at the Banner Gate. Later battles send in reinforcement waves on a
+  warned round. Star ratings for
   winning, losing nobody, and beating par; Story / Normal / Hard.
 - **Speed-ordered turns** — every unit acts once per round, fastest
   first, heroes and foes interleaved. Move and act in either order,
@@ -33,9 +35,11 @@ drawn in code on canvas, every sound is synthesised with WebAudio.
   expected damage, kills, counterattack risk, cover, finishing the
   wounded, sniping the cleric, hexing your strongest, and nova-ing a
   clustered banner.
+- **Ember Draughts** — every hero carries one draught: drink it as
+  your action to restore 12 HP, once per battle. Save it for the Warden.
 - **Polish** — path preview with movement cost, range overlays, combat
   animation with projectiles, damage numbers and particles, battle log,
-  pause / help / mute, keyboard (WASD + Enter, 1/2/E/U/Esc/M/H) and
+  pause / help / mute, keyboard (WASD + Enter, 1/2/3/E/U/Esc/M/H) and
   mouse, seeded battles (`?seed=`), synthesised music and effects.
 
 ## Run it
